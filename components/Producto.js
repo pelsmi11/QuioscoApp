@@ -6,25 +6,24 @@ const Producto = ({ producto }) => {
   const { handleSetProducto, handleChangeModal } = useQuiosco();
   const { nombre, imagen, precio } = producto;
   return (
-    (<div className="border p-3">
+    <div className="flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm transition-shadow hover:shadow-lg">
       <Image
         src={`/assets/img/${imagen}.jpg`}
-        alt={`Imagen Platillo ${nombre}`}
+        alt={`Platillo ${nombre}`}
         width={400}
         height={500}
-        style={{
-          maxWidth: "100%",
-          height: "auto"
-        }} />
-      <div className="p-5">
-        <h3 className="text-2xl font-bold">{nombre}</h3>
-        <p className="mt-5 font-black text-4xl text-amber-500">
+        className="h-52 w-full object-cover"
+      />
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="font-display text-2xl font-semibold text-stone-800">
+          {nombre}
+        </h3>
+        <p className="mt-1 text-3xl font-bold text-orange-600">
           {formatearDinero(precio)}
         </p>
-
         <button
           type="button"
-          className="bg-indigo-600 hover:bg-indigo-800 text-white w-full  mt-5 p-3 uppercase font-bold"
+          className="mt-5 w-full rounded-xl bg-orange-600 p-3 font-bold uppercase tracking-wide text-white transition-colors hover:bg-orange-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
           onClick={() => {
             handleChangeModal();
             handleSetProducto(producto);
@@ -33,7 +32,7 @@ const Producto = ({ producto }) => {
           Agregar
         </button>
       </div>
-    </div>)
+    </div>
   );
 };
 

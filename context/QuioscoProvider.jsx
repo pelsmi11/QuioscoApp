@@ -1,5 +1,4 @@
 import { useState, useEffect, createContext } from "react";
-import axios from "axios";
 import { toast } from "react-toastify";
 import { useRouter } from "next/router";
 
@@ -10,37 +9,28 @@ const QuioscoProvider = ({ children }) => {
   const [categoriaActual, setCategoriaActual] = useState({});
   const [producto, setProducto] = useState({});
   const [modal, setModal] = useState(false);
-  const [cargandoCategorias, setCargandoCategorias] = useState(false);
+  const [cargandoCategorias, setCargandoCategorias] = useState(true);
   const [pedido, setPedido] = useState([]);
   const [nombre, setNombre] = useState("");
-  const [total, setTotal] = useState(0);
   const [ordenGenerado, setOrdenGenerado] = useState({});
 
   const router = useRouter();
 
-  const obtenerCategorias = async () => {
-    setCargandoCategorias(true);
-    setModal(false);
-    const { data } = await axios("/api/categorias");
-    setCategorias(data);
-    setCargandoCategorias(false);
-  };
+  // El total es estado derivado del pedido: se calcula en render, no se guarda.
+  const total = pedido.reduce(
+    (suma, producto) => producto.precio * producto.cantidad + suma,
+    0
+  );
 
   useEffect(() => {
-    obtenerCategorias();
+    (async () => {
+      const res = await fetch("/api/categorias");
+      const data = await res.json();
+      setCategorias(data);
+      setCategoriaActual(data[0] ?? {});
+      setCargandoCategorias(false);
+    })();
   }, []);
-
-  useEffect(() => {
-    setCategoriaActual(categorias[0]);
-  }, [categorias]);
-
-  useEffect(() => {
-    const nuevoTotal = pedido.reduce(
-      (total, producto) => producto.precio * producto.cantidad + total,
-      0
-    );
-    setTotal(nuevoTotal);
-  }, [pedido]);
 
   const handleClickCategoria = (id) => {
     const categoria = categorias.filter((categori) => categori.id === id);
@@ -102,19 +92,22 @@ const QuioscoProvider = ({ children }) => {
 
   const colocarOrden = async () => {
     try {
-      const { data } = await axios.post("/api/ordenes", {
-        pedido,
-        nombre: nombre.trim(),
-        total,
-        fecha: new Date().toISOString(),
-        // fecha: Date.now().toString(),
+      const res = await fetch("/api/ordenes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          pedido,
+          nombre: nombre.trim(),
+          total,
+          fecha: new Date().toISOString(),
+        }),
       });
+      const data = await res.json();
       setOrdenGenerado(data);
 
-      // Resetear la application
-      resetContest();
+      // Resetear la aplicación
+      resetPedido();
 
-      //toast
       toast.success("Pedido Realizado Correctamente");
       setTimeout(() => {
         router.push("/boleta");
@@ -124,11 +117,10 @@ const QuioscoProvider = ({ children }) => {
     }
   };
 
-  const resetContest = () => {
-    setCategoriaActual([0]);
+  const resetPedido = () => {
+    setCategoriaActual(categorias[0] ?? {});
     setPedido([]);
     setNombre("");
-    setTotal(0);
   };
 
   return (

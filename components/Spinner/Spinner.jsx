@@ -1,17 +1,11 @@
-import React from "react";
-
 const Spinner = () => {
   return (
-    <div className="sk-cube-grid ">
-      <div className="sk-cube sk-cube1"></div>
-      <div className="sk-cube sk-cube2"></div>
-      <div className="sk-cube sk-cube3"></div>
-      <div className="sk-cube sk-cube4"></div>
-      <div className="sk-cube sk-cube5"></div>
-      <div className="sk-cube sk-cube6"></div>
-      <div className="sk-cube sk-cube7"></div>
-      <div className="sk-cube sk-cube8"></div>
-      <div className="sk-cube sk-cube9"></div>
+    <div
+      className="flex items-center justify-center w-full py-40"
+      role="status"
+      aria-label="Cargando"
+    >
+      <div className="h-12 w-12 rounded-full border-4 border-stone-200 border-t-orange-500 animate-spin" />
     </div>
   );
 };

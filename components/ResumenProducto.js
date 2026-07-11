@@ -1,4 +1,3 @@
-import React from "react";
 import Image from "next/image";
 import { formatearDinero } from "../helpers";
 import useQuiosco from "../hooks/useQuiosco";
@@ -7,31 +6,33 @@ const ResumenProducto = ({ producto }) => {
   const { handleEditarCantidades, handleEliminarProducto } = useQuiosco();
 
   return (
-    (<div className="shadow p-5 mb-3 flex gap-10 items-center">
-      <div className="md:w-1/6">
+    <div className="mb-4 flex flex-col items-center gap-6 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm md:flex-row md:gap-10">
+      <div className="w-32 shrink-0">
         <Image
           width={300}
           height={400}
-          alt={`Imagen producto ${producto.nombre}`}
+          alt={`Producto ${producto.nombre}`}
           src={`/assets/img/${producto.imagen}.jpg`}
-          style={{
-            maxWidth: "100%",
-            height: "auto"
-          }} />
+          className="h-32 w-32 rounded-xl object-cover"
+        />
       </div>
-      <div className="md:w-4/6">
-        <p className="text-3xl front-bold">{producto.nombre}</p>
-        <p className="text-xl front-bold mt-2">Cantidad: {producto.cantidad}</p>
-        <p className="text-xl front-bold mt-2 text-amber-500">
+      <div className="flex-1 text-center md:text-left">
+        <p className="font-display text-2xl font-semibold text-stone-800">
+          {producto.nombre}
+        </p>
+        <p className="mt-2 text-lg font-semibold text-stone-600">
+          Cantidad: {producto.cantidad}
+        </p>
+        <p className="mt-1 text-lg font-bold text-orange-600">
           Precio: {formatearDinero(producto.precio)}
         </p>
-        <p className="text-sm text-gray-700  mt-2 ">
+        <p className="mt-2 text-sm text-stone-500">
           Subtotal: {formatearDinero(producto.precio * producto.cantidad)}
         </p>
       </div>
-      <div>
+      <div className="flex w-full flex-col gap-3 md:w-auto">
         <button
-          className="bg-sky-700 flex gap-2 px-5 py-2 text-white text-center rounded-md font-bold uppercase shadow-md w-full "
+          className="flex items-center justify-center gap-2 rounded-xl bg-amber-500 px-5 py-2 font-bold uppercase text-white shadow-sm transition-colors hover:bg-amber-600"
           type="button"
           onClick={() => handleEditarCantidades(producto.id)}
         >
@@ -46,7 +47,7 @@ const ResumenProducto = ({ producto }) => {
           Editar
         </button>
         <button
-          className="bg-red-700 flex gap-2 px-5 py-2 text-white text-center rounded-md font-bold uppercase shadow-md w-full mt-5"
+          className="flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-5 py-2 font-bold uppercase text-white shadow-sm transition-colors hover:bg-rose-700"
           type="button"
           onClick={() => handleEliminarProducto(producto.id)}
         >
@@ -65,7 +66,7 @@ const ResumenProducto = ({ producto }) => {
           Eliminar
         </button>
       </div>
-    </div>)
+    </div>
   );
 };
 

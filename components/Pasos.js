@@ -8,44 +8,36 @@ const pasos = [
 
 const Pasos = () => {
   const router = useRouter();
+  const pasoActual =
+    pasos.find((paso) => paso.url === router.pathname)?.paso ?? 1;
+  const progreso = ((pasoActual - 1) / (pasos.length - 1)) * 100;
 
-  const calcularProgreso = () => {
-    // return (paso / 3) * 100;
-    let valor;
-    switch (router.pathname) {
-      case "/resumen":
-        valor = 50;
-        break;
-      case "/total":
-        valor = 100;
-        break;
-      default:
-        valor = 2;
-    }
-    return valor;
-  };
   return (
-    <>
-      <div className="flex justify-between mb-5">
-        {pasos.map((paso) => (
-          <button
-            onClick={() => {
-              router.push(paso.url);
-            }}
-            className="text-2xl font-bold"
-            key={paso.paso}
-          >
-            {paso.nombre}
-          </button>
-        ))}
+    <div className="mb-10">
+      <div className="mb-4 flex justify-between">
+        {pasos.map((paso) => {
+          const activo = paso.paso <= pasoActual;
+          return (
+            <button
+              key={paso.paso}
+              type="button"
+              onClick={() => router.push(paso.url)}
+              className={`text-lg font-bold transition-colors md:text-2xl ${
+                activo ? "text-orange-600" : "text-stone-400"
+              }`}
+            >
+              {paso.nombre}
+            </button>
+          );
+        })}
       </div>
-      <div className="bg-gray-100 mb-10">
+      <div className="h-2 rounded-full bg-stone-200">
         <div
-          className="rounded-full bg-amber-500 text-xs leading-none h-2 text-center text-white"
-          style={{ width: `${calcularProgreso()}%` }}
-        ></div>
+          className="h-2 rounded-full bg-orange-500 transition-all duration-300"
+          style={{ width: `${progreso}%` }}
+        />
       </div>
-    </>
+    </div>
   );
 };
 

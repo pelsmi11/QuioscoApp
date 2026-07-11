@@ -11,13 +11,14 @@ export default function Boleta() {
   const componentRef = useRef();
 
   const router = useRouter();
-  //   console.log(JSON.stringify(ordenGenerado));
 
   const { id } = ordenGenerado;
 
   const handlePrint = useReactToPrint({
-    content: () => componentRef.current,
+    contentRef: componentRef,
     documentTitle: `Orden_${id}`,
+    pageStyle:
+      "@page { size: auto; margin: 16mm; } body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }",
     onAfterPrint: () => toast.success("🚀 PDF Generado"),
     onPrintError: () => toast.error("💥 Error PDF"),
   });
@@ -27,19 +28,37 @@ export default function Boleta() {
     router.push("/");
   };
 
+  if (!id) {
+    return (
+      <LayoutBoleta pagina="Boleta">
+        <div className="text-center">
+          <h1 className="text-4xl font-black">No hay ninguna orden</h1>
+          <p className="text-2xl my-5">Realiza un pedido para ver tu boleta.</p>
+          <button
+            className="bg-amber-500 hover:bg-amber-600 px-5 py-2 text-white rounded-md font-bold uppercase shadow-md"
+            type="button"
+            onClick={handleReturn}
+          >
+            Volver al menú
+          </button>
+        </div>
+      </LayoutBoleta>
+    );
+  }
+
   return (
     <LayoutBoleta pagina="Boleta">
       <div className="flex gap-10 items-center justify-between">
         <div>
-          <h1 className="text-4xl font-black text-center">
-            Genial!! Tu Orden Es No. {id}
+          <h1 className="font-display text-4xl font-bold text-center text-stone-800">
+            ¡Genial! Tu orden es la No. {id}
           </h1>
-          <p className="text-2xl my-5 text-center">
-            Ve con tu Orden al Final de la barra
+          <p className="text-2xl my-5 text-center text-stone-500">
+            Ve con tu orden al final de la barra
           </p>
           <div className="flex gap-5 ">
             <button
-              className="bg-sky-700 flex gap-2 px-5 py-2 text-white text-center rounded-md font-bold uppercase shadow-md w-full items-center justify-center "
+              className="bg-orange-600 hover:bg-orange-700 transition-colors flex gap-2 px-5 py-2 text-white text-center rounded-xl font-bold uppercase shadow-md w-full items-center justify-center "
               type="button"
               onClick={() => handlePrint()}
             >
@@ -58,7 +77,7 @@ export default function Boleta() {
               IMPRIMIR
             </button>
             <button
-              className="bg-red-700 flex gap-2 px-5 py-2 text-white text-center rounded-md font-bold uppercase shadow-md w-full items-center justify-center "
+              className="bg-stone-700 hover:bg-stone-800 transition-colors flex gap-2 px-5 py-2 text-white text-center rounded-xl font-bold uppercase shadow-md w-full items-center justify-center "
               type="button"
               onClick={() => handleReturn()}
             >
@@ -75,7 +94,7 @@ export default function Boleta() {
           </div>
         </div>
       </div>
-      <div ref={componentRef} style={{ padding: "4rem" }}>
+      <div ref={componentRef} className="flex justify-center py-10 print:py-0">
         <BoletaPdf />
       </div>
     </LayoutBoleta>

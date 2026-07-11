@@ -1,50 +1,78 @@
-import React from "react";
 import useQuiosco from "../../hooks/useQuiosco";
 import { formatearFecha, formatearDinero } from "../../helpers";
+
+const Divisor = () => (
+  <div className="my-4 border-t border-dashed border-stone-300" />
+);
 
 const BoletaPdf = () => {
   const { ordenGenerado } = useQuiosco();
   const { id, nombre, fecha, total, pedido } = ordenGenerado;
-  return (
-    <>
-      <div className="bg-white ">
-        <div className="flex items-center flex-col border border-gray-900">
-          <p className="text-2xl font-black">Numero de Orden: {id}</p>
-          <p className="text-xl font-black">Cliente: {nombre}</p>
-          <p className="text-xl font-black">
-            Total: {formatearDinero(total || 0)}
-          </p>
-          <p className="text-xl font-black" suppressHydrationWarning>
-            Fecha: {formatearFecha(fecha)}
-          </p>
-        </div>
-        <div className="p-4 border border-gray-900 ">
-          {pedido?.map((producto) => (
-            <div key={producto.id} className="flex gap-4 justify-between ">
-              <div className="mb-2">
-                <p>Producto: {producto?.nombre}</p>
-                <p>Cantidad: {producto?.cantidad}</p>
-              </div>
-              <div className="flex flex-col items-between">
-                <div className="flex gap-2 justify-between">
-                  <p>Precio: </p>
-                  <p>{formatearDinero(producto?.precio || 0)}</p>
-                </div>
 
-                <div className="flex  gap-2  justify-between">
-                  <p>SubTotal: </p>
-                  <p>
-                    {formatearDinero(
-                      (producto?.cantidad || 0) * (producto?.precio || 0)
-                    )}
-                  </p>
-                </div>
-              </div>
-            </div>
-          ))}
+  return (
+    <div className="mx-auto w-80 rounded-lg bg-white p-6 font-mono text-stone-800 shadow-lg">
+      <div className="text-center">
+        <p className="font-display text-3xl font-bold text-orange-600">
+          ☕ Quiosco Café
+        </p>
+        <p className="mt-1 text-[11px] uppercase tracking-[0.25em] text-stone-400">
+          Café de especialidad
+        </p>
+        <p className="mt-2 text-xs text-stone-500" suppressHydrationWarning>
+          {formatearFecha(fecha)}
+        </p>
+      </div>
+
+      <Divisor />
+
+      <div className="text-xs">
+        <div className="flex justify-between">
+          <span className="text-stone-500">Orden</span>
+          <span className="font-semibold">#{id}</span>
+        </div>
+        <div className="mt-1 flex justify-between">
+          <span className="text-stone-500">Cliente</span>
+          <span className="font-semibold">{nombre}</span>
         </div>
       </div>
-    </>
+
+      <Divisor />
+
+      <div className="text-xs">
+        {pedido?.map((producto) => (
+          <div key={producto.id} className="mb-2 flex justify-between gap-3">
+            <div>
+              <p className="font-semibold">{producto?.nombre}</p>
+              <p className="text-stone-400">
+                {producto?.cantidad} x {formatearDinero(producto?.precio || 0)}
+              </p>
+            </div>
+            <p className="whitespace-nowrap font-semibold">
+              {formatearDinero(
+                (producto?.cantidad || 0) * (producto?.precio || 0)
+              )}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <Divisor />
+
+      <div className="flex justify-between text-base font-bold">
+        <span>TOTAL</span>
+        <span className="text-orange-600">{formatearDinero(total || 0)}</span>
+      </div>
+
+      <Divisor />
+
+      <div className="text-center text-xs text-stone-500">
+        <p className="font-semibold text-stone-700">¡Gracias por tu compra!</p>
+        <p className="mt-1">Te esperamos pronto ☕</p>
+        <p className="tracking-[0.35em] text-[10px]">
+          {String(id ?? 0).padStart(6, "0")}
+        </p>
+      </div>
+    </div>
   );
 };
 

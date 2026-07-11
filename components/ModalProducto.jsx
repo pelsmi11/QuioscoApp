@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import useQuiosco from "../hooks/useQuiosco";
 import { formatearDinero } from "../helpers";
@@ -7,32 +7,21 @@ const ModalProducto = () => {
   const { producto, handleChangeModal, handleAgregarPedido, pedido } =
     useQuiosco();
 
-  const [cantidad, setCantidad] = useState(1);
-  const [edicion, setEdicion] = useState(false);
-
-  useEffect(() => {
-    // Comprobar si el Modal Actual esta en el pedido
-    if (pedido.some((pedidoState) => pedidoState.id === producto.id)) {
-      const productoEdicion = pedido.find(
-        (pedidoState) => pedidoState.id === producto.id
-      );
-      setEdicion(true);
-      setCantidad(productoEdicion.cantidad);
-    }
-  }, [producto, pedido]);
+  // Estado derivado del pedido: si el producto ya está, arrancamos en modo edición.
+  const productoEnPedido = pedido.find((p) => p.id === producto.id);
+  const edicion = Boolean(productoEnPedido);
+  const [cantidad, setCantidad] = useState(productoEnPedido?.cantidad ?? 1);
 
   return (
-    (<div className="md:flex gap-10">
+    <div className="md:flex gap-10">
       <div className="md:w-1/3 ">
         <Image
           width={300}
           height={400}
           alt={`imagen producto ${producto.nombre}`}
           src={`/assets/img/${producto.imagen}.jpg`}
-          style={{
-            maxWidth: "100%",
-            height: "auto"
-          }} />
+          className="max-w-full h-auto rounded-xl"
+        />
       </div>
       <div className="md:w-2/3 ">
         <div className="flex justify-end">
@@ -53,16 +42,18 @@ const ModalProducto = () => {
             </svg>
           </button>
         </div>
-        <h1 className="text-3xl font-bold mt-5">{producto.nombre}</h1>
-        <p className="mt-5 font-black text-5xl text-amber-500">
+        <h1 className="font-display text-3xl font-semibold mt-5 text-stone-800">
+          {producto.nombre}
+        </h1>
+        <p className="mt-5 font-bold text-5xl text-orange-600">
           {formatearDinero(producto.precio)}
         </p>
         <div className="flex gap-4 mt-5">
           <div className="h-7 w-7 flex flex-row items-center ">
             {cantidad > 1 && (
               <button
-                className=""
                 type="button"
+                aria-label="Disminuir cantidad"
                 onClick={() => {
                   if (cantidad <= 1) return;
                   setCantidad(cantidad - 1);
@@ -92,6 +83,7 @@ const ModalProducto = () => {
             {cantidad < 5 && (
               <button
                 type="button"
+                aria-label="Aumentar cantidad"
                 onClick={() => {
                   if (cantidad >= 5) return;
                   setCantidad(cantidad + 1);
@@ -117,13 +109,13 @@ const ModalProducto = () => {
         </div>
         <button
           type="button"
-          className="bg-indigo-600 hover:bg-indigo-800 px-5 py-2 mt-5 text-white font-bold uppercase rounded-lg"
+          className="mt-6 rounded-xl bg-orange-600 px-6 py-3 font-bold uppercase tracking-wide text-white transition-colors hover:bg-orange-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-600"
           onClick={() => handleAgregarPedido({ ...producto, cantidad })}
         >
           {edicion ? "Guardar Cambios" : "Añadir al Pedido"}
         </button>
       </div>
-    </div>)
+    </div>
   );
 };
 

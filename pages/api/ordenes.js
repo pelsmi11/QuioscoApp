@@ -2,7 +2,7 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
-export default async function hander(req, res) {
+export default async function handler(req, res) {
   const body = req.body;
 
   if (req.method === "POST") {
